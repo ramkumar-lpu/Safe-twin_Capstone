@@ -5,7 +5,9 @@ from pathlib import Path
 import pytest
 
 from safe_twin.contracts.configuration import FORBIDDEN_PUBLIC_KEYS, EffectiveConfig
+from safe_twin.core.configuration.errors import PathTraversalError
 from safe_twin_research.configuration import (
+    load_amendment_file,
     load_research_config,
     project_to_effective_config,
 )
@@ -82,3 +84,22 @@ def test_projection_from_ground_truth_excludes_research_metadata(repo_root: Path
         assert forbidden not in serialized_text
     assert "research_sampling" not in serialized
     assert "benchmark_freeze" not in serialized
+
+
+@pytest.mark.isolation
+def test_research_loaders_enforce_root_trust_policy(repo_root: Path, tmp_path: Path) -> None:
+    """F02: Research loaders reject symlinked root ancestors and relative roots."""
+    cfg_root = repo_root / "research" / "config"
+    ancestor_link = tmp_path / "research_ancestor_link"
+    ancestor_link.symlink_to(repo_root / "research", target_is_directory=True)
+    untrusted_root = ancestor_link / "config"
+
+    with pytest.raises(PathTraversalError, match="rejected at 'research_ancestor_link'"):
+        load_research_config(Path("ground_truth.yaml"), untrusted_root)
+    with pytest.raises(PathTraversalError, match="rejected at 'research_ancestor_link'"):
+        load_amendment_file(Path("amendments/A001.yaml"), untrusted_root)
+    with pytest.raises(PathTraversalError, match="must be absolute"):
+        load_research_config(Path("ground_truth.yaml"), Path("research/config"))
+    with pytest.raises(PathTraversalError, match="must be absolute"):
+        load_amendment_file(Path("amendments/A001.yaml"), Path("research/config"))
+    assert cfg_root.is_absolute()

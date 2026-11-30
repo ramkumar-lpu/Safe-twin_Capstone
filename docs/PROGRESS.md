@@ -1,7 +1,7 @@
 # SAFE-TWIN Project Progress
 
-> **Last Updated**: 2026-11-30  
-> **Current Stage**: Phase 0–2 Remediation Complete — **Awaiting Independent Codex Re-Audit (Phase 3 NO-GO until re-audit passes)**
+> **Last Updated**: 2026-12-01  
+> **Current Stage**: Phase 0–2 Foundation **ACCEPTED WITH CONDITIONS** — **Phase 3 Eligible for Separate Implementation Authorization** (Phase 4 BLOCKED; Production UNAUTHORIZED)
 
 ---
 
@@ -10,11 +10,11 @@
 | Phase | Name | Status | Started | Completed | Notes |
 |-------|------|--------|---------|-----------|-------|
 | **Blueprint** | Master Architecture Documentation | ✅ COMPLETE | 2026-11-30 | 2026-11-30 | All 19 docs + [ARCHITECTURE_REVIEW_REPORT.md](./ARCHITECTURE_REVIEW_REPORT.md) |
-| **Phase 0** | Enterprise Architecture & Engineering Foundation | ✅ REMEDIATED (PENDING RE-AUDIT) | 2026-11-30 | 2026-11-30 | See [PHASE_0_2_REMEDIATION_REPORT.md](./PHASE_0_2_REMEDIATION_REPORT.md) |
-| **Phase 1** | Configuration & Canonical Data Contracts | ✅ REMEDIATED (PENDING RE-AUDIT) | 2026-11-30 | 2026-11-30 | 95 tests passed; A001 unapplied (`0.2.2`); see [PHASE_0_2_REMEDIATION_REPORT.md](./PHASE_0_2_REMEDIATION_REPORT.md) |
-| **Phase 2** | Core Schemas & Trust Boundaries | ✅ REMEDIATED (PENDING RE-AUDIT) | 2026-11-30 | 2026-11-30 | Pending independent Codex re-audit (`CODEX_AUDIT_REPORT.md` preserved) |
-| **Phase 3** | Synthetic Environments & Independent Oracle | ⬜ NOT STARTED | — | — | Depends on Phase 2 |
-| **Phase 4** | Digital Twin & Dependency Graph | ⬜ NOT STARTED | — | — | Depends on Phase 2 |
+| **Phase 0** | Enterprise Architecture & Engineering Foundation | ⚠️ ACCEPTED WITH CONDITIONS | 2026-11-30 | 2026-12-01 | 101/101 tests passed (native WSL); F09 clean-runner CI reproducibility open; see [FOUNDATION_ACCEPTANCE_DECISION.md](./FOUNDATION_ACCEPTANCE_DECISION.md) |
+| **Phase 1** | Configuration & Canonical Data Contracts | ⚠️ ACCEPTED WITH CONDITIONS | 2026-11-30 | 2026-12-01 | F02 & F03 verified closed for trusted callers; A001 unapplied (`0.2.2`); loader coverage backlog tracked |
+| **Phase 2** | Core Schemas & Trust Boundaries | ⚠️ ACCEPTED WITH CONDITIONS | 2026-11-30 | 2026-12-01 | 87.39% prod / 92.19% research branch; 4/4 import contracts kept; F01 generator gate deferred to Phase 3 |
+| **Phase 3** | Synthetic Environments & Independent Oracle | 🟡 ELIGIBLE FOR AUTHORIZATION | — | — | Awaiting separate Phase 3 implementation specification & authorization; mandatory F01 provenance exit gate |
+| **Phase 4** | Digital Twin & Dependency Graph | ⛔ BLOCKED | — | — | Blocked pending Phase 3 acceptance & generator provenance gate |
 | **Phase 5** | Multi-Fidelity Simulation & Uncertainty | ⬜ NOT STARTED | — | — | Depends on Phases 3, 4 |
 | **Phase 6** | Adaptive Refinement & Decision Engine | ⬜ NOT STARTED | — | — | Depends on Phase 5 |
 | **Phase 7** | Research Diagnostics & Reproducibility | ⬜ NOT STARTED | — | — | Depends on Phase 6 |
@@ -45,4 +45,4 @@
 
 ## 3. Next Step
 
-Await explicit human approval to begin **Phase 0: Enterprise Architecture and Engineering Foundation** (no code, packages, databases, or containers initialized yet).
+Await separate Phase 3 implementation specification and explicit authorization. See [FOUNDATION_ACCEPTANCE_DECISION.md](./FOUNDATION_ACCEPTANCE_DECISION.md) for all acceptance conditions, residual risks, and the per-module coverage backlog.

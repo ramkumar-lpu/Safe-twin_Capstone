@@ -2,6 +2,7 @@
 
 from safe_twin_research.configuration.amendment_resolver import (
     AUTHORIZED_AMENDMENT_PATHS,
+    assess_amendment_hypothetical,
     compute_amendment_sha256,
     compute_research_config_sha256,
     resolve_amendments,
@@ -15,6 +16,7 @@ from safe_twin_research.configuration.schemas import (
     AmendmentStatus,
     ApprovalEvidence,
     BenchmarkFreezeMetadata,
+    HypotheticalAmendmentAssessment,
     ResearchAmendmentMetadata,
     ResearchConfig,
     ResearchSamplingConfig,
@@ -29,10 +31,12 @@ __all__ = [
     "AmendmentStatus",
     "ApprovalEvidence",
     "BenchmarkFreezeMetadata",
+    "HypotheticalAmendmentAssessment",
     "ResearchAmendmentMetadata",
     "ResearchConfig",
     "ResearchSamplingConfig",
     "ResolvedResearchState",
+    "assess_amendment_hypothetical",
     "compute_amendment_sha256",
     "compute_research_config_sha256",
     "load_amendment_file",

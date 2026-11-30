@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from safe_twin.contracts.actions import CanonicalAction, compute_action_digest
+from safe_twin.contracts.actions import CanonicalAction
 from safe_twin.contracts.environment import (
     ObservableEnvironmentState,
     ObservableResource,
@@ -55,20 +55,13 @@ def project_to_engine_scenario(oracle_scenario: OracleScenario) -> EngineScenari
         resources=rebuilt_resources,
         dependencies=rebuilt_deps,
     )
-    rebuilt_digest = compute_action_digest(
-        action_type=act.action_type,
-        target_resource_id=act.target_resource_id,
-        environment_id=act.environment_id,
-        parameters=act.parameters,
-        schema_version=act.schema_version,
-    )
     rebuilt_action = CanonicalAction(
         schema_version=act.schema_version,
         action_type=act.action_type,
         target_resource_id=act.target_resource_id,
         environment_id=act.environment_id,
         parameters=act.parameters,
-        action_digest=rebuilt_digest,
+        action_digest=act.action_digest,
     )
     rebuilt_inputs = tuple(
         PublicSimulationInput(key=inp.key, value=inp.value) for inp in src.public_simulation_inputs

@@ -472,7 +472,7 @@ def test_simulation_uncertainty_decision_and_trace_consistency() -> None:
         evidence_refs=("sim-f0-1",),
         config_version="0.2.2",
     )
-    with pytest.raises(ValidationError, match="at least one COMPLETED simulation stage"):
+    with pytest.raises(ValidationError, match="at least one COMPLETED stage"):
         EngineTrace(
             evaluation_id="eval-1",
             scenario_id="a" * 64,
@@ -482,6 +482,80 @@ def test_simulation_uncertainty_decision_and_trace_consistency() -> None:
             total_cost=cost,
             decision=auth_dec,
         )
+
+    stage_wrong_ver = SimulationResult(
+        fidelity=FidelityLevel.F0,
+        status=SimulationStatus.COMPLETED,
+        consequence=ConsequenceSummary(provisional_severity=0.1),
+        cost=cost,
+        evidence_refs=("sim-f0-1",),
+        model_version="0.1.0",
+        config_version="0.9.9",
+    )
+    with pytest.raises(ValidationError, match=r"does not match decision\.config_version"):
+        EngineTrace(
+            evaluation_id="eval-2",
+            scenario_id="a" * 64,
+            config_digest="b" * 64,
+            action_digest="c" * 64,
+            simulation_stages=(stage_wrong_ver,),
+            total_cost=cost,
+            decision=auth_dec,
+        )
+
+    stage_ok = SimulationResult(
+        fidelity=FidelityLevel.F0,
+        status=SimulationStatus.COMPLETED,
+        consequence=ConsequenceSummary(provisional_severity=0.1),
+        cost=cost,
+        evidence_refs=("sim-f0-1",),
+        model_version="0.1.0",
+        config_version="0.2.2",
+    )
+    with pytest.raises(ValidationError, match="must not carry trace failures"):
+        EngineTrace(
+            evaluation_id="eval-3",
+            scenario_id="a" * 64,
+            config_digest="b" * 64,
+            action_digest="c" * 64,
+            simulation_stages=(stage_ok,),
+            total_cost=cost,
+            decision=auth_dec,
+            failures=(FailureDetail(reason=FailureReason.SIMULATION_FAILURE, message="err"),),
+        )
+
+    with pytest.raises(ValidationError, match="Invalid evidence_ref"):
+        EngineTrace(
+            evaluation_id="eval-4",
+            scenario_id="a" * 64,
+            config_digest="b" * 64,
+            action_digest="c" * 64,
+            simulation_stages=(stage_ok,),
+            total_cost=cost,
+            decision=auth_dec,
+            evidence_refs=("bad ref!",),
+        )
+
+    with pytest.raises(ValidationError, match="duplicate keys"):
+        ObservableResource(
+            resource_id="svc-dup",
+            resource_type="service",
+            state=ResourceState.RUNNING,
+            criticality=ResourceCriticality.LOW,
+            capacity=10.0,
+            current_load=1.0,
+            redundancy_count=1,
+            features=(
+                PublicResourceFeature(key=PublicResourceFeatureKey.TIER, value="core"),
+                PublicResourceFeature(key=PublicResourceFeatureKey.TIER, value="edge"),
+            ),
+        )
+
+    with pytest.raises(ValidationError, match="Invalid region"):
+        PublicResourceFeature(key=PublicResourceFeatureKey.REGION, value="BAD_REGION!")
+
+    with pytest.raises(ValidationError, match="Invalid service_role"):
+        PublicResourceFeature(key=PublicResourceFeatureKey.SERVICE_ROLE, value="admin_root")
 
 
 @pytest.mark.unit

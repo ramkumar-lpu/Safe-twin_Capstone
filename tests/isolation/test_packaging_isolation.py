@@ -22,7 +22,7 @@ def test_production_build_excludes_research_and_installs_cleanly(
     assert uv_exe is not None, "uv executable must be available on PATH"
 
     build_proc = subprocess.run(  # noqa: S603 - trusted test-controlled executable & args
-        [uv_exe, "build", "--wheel", "--sdist", "--out-dir", str(dist_dir)],
+        [uv_exe, "build", "--offline", "--wheel", "--sdist", "--out-dir", str(dist_dir)],
         cwd=repo_root,
         capture_output=True,
         text=True,
@@ -151,7 +151,7 @@ def test_research_package_builds_and_declares_engine_dependency(
     assert uv_exe is not None
 
     build_proc = subprocess.run(  # noqa: S603 - trusted uv executable
-        [uv_exe, "build", "--wheel", "--out-dir", str(res_dist)],
+        [uv_exe, "build", "--offline", "--wheel", "--out-dir", str(res_dist)],
         cwd=repo_root / "research",
         capture_output=True,
         text=True,

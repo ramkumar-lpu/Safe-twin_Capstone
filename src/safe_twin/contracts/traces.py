@@ -67,10 +67,17 @@ class EngineTrace(VersionedContractModel):
 
     @model_validator(mode="after")
     def _enforce_trace_consistency(self) -> EngineTrace:
-        if self.decision.verdict == DecisionVerdict.AUTHORIZE and not any(
-            s.status == SimulationStatus.COMPLETED for s in self.simulation_stages
-        ):
-            raise ValueError(
-                "AUTHORIZE decision in EngineTrace requires at least one COMPLETED simulation stage"
-            )
+        for stage in self.simulation_stages:
+            if stage.config_version != self.decision.config_version:
+                raise ValueError(
+                    f"Simulation stage config_version '{stage.config_version}' does not match "
+                    f"decision.config_version '{self.decision.config_version}'"
+                )
+        if self.decision.verdict == DecisionVerdict.AUTHORIZE:
+            if self.failures:
+                raise ValueError("AUTHORIZE decision in EngineTrace must not carry trace failures")
+            if not any(s.status == SimulationStatus.COMPLETED for s in self.simulation_stages):
+                raise ValueError(
+                    "AUTHORIZE decision in EngineTrace requires at least one COMPLETED stage"
+                )
         return self

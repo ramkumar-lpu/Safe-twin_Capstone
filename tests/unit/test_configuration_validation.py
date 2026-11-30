@@ -17,6 +17,7 @@ from safe_twin.core.configuration import (
     attach_core_config_hash,
     load_yaml_file,
     parse_yaml_safely,
+    resolve_safe_config_path,
     validate_effective_config,
 )
 
@@ -263,3 +264,131 @@ def test_input_limits_encoding_and_path_traversal_rejected(tmp_path: Path) -> No
         ConfigurationValidationError, match="Top-level configuration must be a mapping"
     ):
         parse_yaml_safely("- item1\n- item2\n")
+
+
+@pytest.mark.unit
+def test_filesystem_containment_symlinks_non_regular_and_fd_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F02: Reject parent/final/root symlinks, non-regular files, and clean up fds on error."""
+    import errno
+    import os
+
+    root = tmp_path / "trusted_root"
+    root.mkdir()
+    sub = root / "sub"
+    sub.mkdir()
+    valid_file = sub / "ok.yaml"
+    valid_file.write_text("schema_version: '1.0.0'\n", encoding="utf-8")
+    assert load_yaml_file(Path("sub/ok.yaml"), root) == {"schema_version": "1.0.0"}
+    assert load_yaml_file(valid_file, root) == {"schema_version": "1.0.0"}
+
+    outside_dir = tmp_path / "outside"
+    outside_dir.mkdir()
+    outside_file = outside_dir / "secret.yaml"
+    outside_file.write_text("schema_version: '1.0.0'\n", encoding="utf-8")
+
+    # Parent directory symlink
+    parent_link = root / "link_dir"
+    parent_link.symlink_to(outside_dir, target_is_directory=True)
+    with pytest.raises(PathTraversalError, match="parent directory"):
+        load_yaml_file(Path("link_dir/secret.yaml"), root)
+
+    # Final component symlink
+    final_link = root / "final_link.yaml"
+    final_link.symlink_to(outside_file)
+    with pytest.raises(PathTraversalError, match="final component"):
+        load_yaml_file(Path("final_link.yaml"), root)
+
+    # Allowed root itself is a symlink
+    root_link = tmp_path / "root_link"
+    root_link.symlink_to(root, target_is_directory=True)
+    with pytest.raises(PathTraversalError, match="must not be a symbolic link"):
+        load_yaml_file(Path("sub/ok.yaml"), root_link)
+
+    # Absolute path outside root
+    with pytest.raises(PathTraversalError, match="escapes allowed root"):
+        load_yaml_file(outside_file, root)
+
+    # Non-regular file (directory and FIFO)
+    with pytest.raises(ConfigurationValidationError, match="not a regular file"):
+        load_yaml_file(Path("sub"), root)
+
+    fifo_path = root / "pipe.yaml"
+    os.mkfifo(fifo_path)
+    with pytest.raises(ConfigurationValidationError, match="not a regular file"):
+        load_yaml_file(Path("pipe.yaml"), root)
+
+    # Error-path descriptor cleanup when os.fdopen fails
+    captured_fds: list[int] = []
+    real_fdopen = os.fdopen
+
+    def _failing_fdopen(fd: int, *args: object, **kwargs: object) -> object:
+        captured_fds.append(fd)
+        raise OSError(errno.ENOMEM, "simulated fdopen failure")
+
+    monkeypatch.setattr(os, "fdopen", _failing_fdopen)
+    with pytest.raises(ConfigurationValidationError, match="Failed to wrap"):
+        load_yaml_file(Path("sub/ok.yaml"), root)
+    monkeypatch.setattr(os, "fdopen", real_fdopen)
+    assert len(captured_fds) == 1
+    with pytest.raises(OSError) as exc_info:
+        os.fstat(captured_fds[0])
+    assert exc_info.value.errno == errno.EBADF
+
+
+@pytest.mark.unit
+def test_root_trust_policy_rejects_symlink_ancestors_and_untrusted_roots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F02: Reject symlinked root ancestors, relative roots, '..', and unsupported dir_fd."""
+    import errno
+    import os
+
+    outside_dir = tmp_path / "outside_root_target"
+    outside_sub = outside_dir / "nested_root"
+    outside_sub.mkdir(parents=True)
+    target_yaml = outside_sub / "cfg.yaml"
+    target_yaml.write_text("schema_version: '1.0.0'\n", encoding="utf-8")
+
+    # Root ancestor symlink: ancestor_link -> outside_dir; allowed_root = ancestor_link/nested_root
+    ancestor_link = tmp_path / "ancestor_link"
+    ancestor_link.symlink_to(outside_dir, target_is_directory=True)
+    untrusted_root = ancestor_link / "nested_root"
+
+    with pytest.raises(PathTraversalError, match="rejected at 'ancestor_link'"):
+        load_yaml_file(Path("cfg.yaml"), untrusted_root)
+    with pytest.raises(PathTraversalError, match="rejected at 'ancestor_link'"):
+        resolve_safe_config_path(Path("cfg.yaml"), untrusted_root)
+
+    # Relative allowed_root rejected
+    with pytest.raises(PathTraversalError, match="must be an absolute path"):
+        load_yaml_file(Path("cfg.yaml"), Path("relative/root"))
+
+    # '..' in allowed_root rejected
+    with pytest.raises(PathTraversalError, match="traversal segments"):
+        load_yaml_file(Path("cfg.yaml"), outside_sub / ".." / "nested_root")
+
+    # Non-OSError from os.fdopen still closes descriptor cleanly
+    real_root = tmp_path / "real_root"
+    real_root.mkdir()
+    (real_root / "ok.yaml").write_text("schema_version: '1.0.0'\n", encoding="utf-8")
+    captured_fds: list[int] = []
+
+    def _runtime_err_fdopen(fd: int, *args: object, **kwargs: object) -> object:
+        captured_fds.append(fd)
+        raise RuntimeError("unexpected fdopen runtime error")
+
+    monkeypatch.setattr(os, "fdopen", _runtime_err_fdopen)
+    with pytest.raises(ConfigurationValidationError, match="Failed to wrap"):
+        load_yaml_file(Path("ok.yaml"), real_root)
+    monkeypatch.undo()
+    assert len(captured_fds) == 1
+    with pytest.raises(OSError) as exc_info:
+        os.fstat(captured_fds[0])
+    assert exc_info.value.errno == errno.EBADF
+
+    # Missing os.open in os.supports_dir_fd fails closed
+    monkeypatch.setattr(os, "supports_dir_fd", set())
+    with pytest.raises(ConfigurationValidationError, match="dir_fd containment"):
+        load_yaml_file(Path("ok.yaml"), real_root)

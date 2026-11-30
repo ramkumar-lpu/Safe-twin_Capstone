@@ -271,25 +271,19 @@ graph TB
 
 ## Project Status
 
-> **Current Phase: 0 — Enterprise Architecture Foundation**
+> **Current Stage: Phase 0–2 Foundation ACCEPTED WITH CONDITIONS** (see [FOUNDATION_ACCEPTANCE_DECISION.md](docs/FOUNDATION_ACCEPTANCE_DECISION.md))
 
-The project is in its architecture and documentation phase. No implementation code has been written yet. The current focus is on establishing:
-
-- Comprehensive technical documentation
-- Architecture decisions and their rationale
-- Data contracts and schema definitions
-- Security threat model and trust boundaries
-- Research methodology and experimental design
+Phases 0–2 (Engineering Foundation, Canonical Configuration & Contracts, Core Schemas & Trust Boundaries) have completed independent native WSL verification (`101 passed in 12.53s`; `87.39%` production / `92.19%` research branch coverage; `4/4` import contracts kept) and are **ACCEPTED WITH CONDITIONS**. Phase 3 is eligible for separate implementation authorization; Phase 4 remains **BLOCKED** pending the Phase 3 generator provenance gate; Production deployment remains **UNAUTHORIZED**.
 
 ### Development Phases Overview
 
 | Phase | Name | Status |
 |-------|------|--------|
-| **0** | Enterprise Architecture Foundation | 🟡 In Progress |
-| **1** | Configuration and Data Contracts | ⬜ Not Started |
-| **2** | Core Schemas and Trust Boundaries | ⬜ Not Started |
-| **3** | Synthetic Environments and Oracle | ⬜ Not Started |
-| **4** | Digital Twin and Dependency Graph | ⬜ Not Started |
+| **0** | Enterprise Architecture Foundation | ⚠️ Accepted with Conditions |
+| **1** | Configuration and Data Contracts | ⚠️ Accepted with Conditions |
+| **2** | Core Schemas and Trust Boundaries | ⚠️ Accepted with Conditions |
+| **3** | Synthetic Environments and Oracle | 🟡 Eligible for Separate Authorization |
+| **4** | Digital Twin and Dependency Graph | ⛔ Blocked (Pending Phase 3 Gate) |
 | **5** | Multi-Fidelity Simulation and Uncertainty | ⬜ Not Started |
 | **6** | Adaptive Refinement and Decision Engine | ⬜ Not Started |
 | **7** | Research Diagnostics | ⬜ Not Started |
@@ -304,7 +298,7 @@ The project is in its architecture and documentation phase. No implementation co
 | **16** | Security Audits and Conditional Production | ⬜ Not Started |
 
 > [!WARNING]
-> **No implementation artifacts exist yet.** All documentation describes the *planned* architecture and *proposed* design. Requirements, schemas, and designs are subject to revision as research progresses. Do not treat architectural documents as descriptions of existing functionality.
+> **Production deployment is UNAUTHORIZED.** Research configuration remains at `0.2.2` (`is_production_eligible: false`), `A001` remains `proposed_not_accepted`, and automatic execution remains disabled. See [FOUNDATION_ACCEPTANCE_DECISION.md](docs/FOUNDATION_ACCEPTANCE_DECISION.md) for open conditions (`F09`, coverage backlog, and Phase 3 provenance gate).
 
 ---
 

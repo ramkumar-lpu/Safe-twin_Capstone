@@ -201,6 +201,57 @@ def test_oracle_projection_invariance_when_hidden_fields_change() -> None:
     for forbidden in ("c_true", "harm_label", "latent_state", "sampling_stratum", "cohort", "rho"):
         assert forbidden not in dumped_str
 
+    # Verify ResearchAttribute finite float validation & OracleScenario non-finite rho rejection
+    valid_attr = ResearchAttribute(key="weight", value=1.5)
+    assert valid_attr.value == 1.5
+    with pytest.raises(ValidationError):
+        ResearchAttribute(key="weight", value=float("nan"))
+    with pytest.raises(ValidationError):
+        OracleScenario(
+            engine_scenario=public_scn,
+            ground_truth_consequence=OracleConsequence(c_true=0.1),
+            harm_label=False,
+            sampling_stratum="natural",
+            cohort="c1",
+            rho=float("inf"),
+        )
+
+
+@pytest.mark.isolation
+def test_projection_rejects_mismatched_incoming_action_digest() -> None:
+    """F01: Unchecked/tampered incoming action_digest is rejected during projection."""
+    params = ScaleServiceParams(target_replicas=4)
+    tampered_action = CanonicalAction.model_construct(
+        schema_version="1.0.0",
+        action_type=params.action_type,
+        target_resource_id="svc-1",
+        environment_id="env-1",
+        parameters=params,
+        action_digest="0" * 64,
+    )
+    tampered_scn = EngineScenario.model_construct(
+        schema_version="1.0.0",
+        scenario_id="f" * 64,
+        observable_environment=ObservableEnvironmentState(
+            environment_id="env-1",
+            snapshot_version=1,
+            resources=(),
+        ),
+        proposed_action=tampered_action,
+        public_simulation_inputs=(),
+    )
+    tampered_oracle = OracleScenario.model_construct(
+        engine_scenario=tampered_scn,
+        latent_state=(),
+        ground_truth_consequence=OracleConsequence(c_true=0.1),
+        harm_label=False,
+        sampling_stratum="natural",
+        cohort="c1",
+        rho=0.1,
+    )
+    with pytest.raises(ValidationError, match="action_digest does not match"):
+        project_to_engine_scenario(tampered_oracle)
+
 
 @pytest.mark.isolation
 def test_ast_production_contracts_declare_no_research_imports_or_fields(repo_root: Path) -> None:

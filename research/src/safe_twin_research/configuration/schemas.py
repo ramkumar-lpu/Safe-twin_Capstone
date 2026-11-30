@@ -26,6 +26,7 @@ __all__ = [
     "AmendmentStatus",
     "ApprovalEvidence",
     "BenchmarkFreezeMetadata",
+    "HypotheticalAmendmentAssessment",
     "ResearchAmendmentMetadata",
     "ResearchConfig",
     "ResearchSamplingConfig",
@@ -195,3 +196,20 @@ class ResolvedResearchState(BaseModel):
     base_config: ResearchConfig
     effective_research_config: ResearchConfig
     audit: AmendmentResolutionAudit
+
+
+class HypotheticalAmendmentAssessment(BaseModel):
+    """Explicitly non-authoritative assessment of a proposed amendment (never applies changes)."""
+
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
+
+    amendment_id: str
+    amendment_digest: str = Field(..., pattern=HEX64_PATTERN)
+    base_version: str
+    base_config_digest: str = Field(..., pattern=HEX64_PATTERN)
+    would_target_version: str
+    target_paths: tuple[str, ...]
+    compatible_with_base: bool
+    is_authoritative: Literal[False] = False
+    authorizes_effective_config: Literal[False] = False
+    blocker: str = "no_trusted_approval_authority"

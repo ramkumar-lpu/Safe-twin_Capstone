@@ -1,10 +1,17 @@
-"""Deterministic amendment resolution with bound approval and base-config provenance."""
+"""Fail-closed amendment resolution and non-authoritative assessment (F03).
+
+No trusted approval authority exists in Phase 0-2. Therefore, actual amendment
+application is disabled and always fails closed, even when caller-supplied
+ApprovalEvidence contains valid digests, versions, and gate names.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import json
 from collections.abc import Sequence
+
+from pydantic import ValidationError
 
 from safe_twin.contracts._common import normalize_json_value
 from safe_twin.core.configuration.errors import ConfigurationValidationError
@@ -13,12 +20,14 @@ from safe_twin_research.configuration.schemas import (
     AmendmentSpec,
     AmendmentStatus,
     ApprovalEvidence,
+    HypotheticalAmendmentAssessment,
     ResearchConfig,
     ResolvedResearchState,
 )
 
 __all__ = [
     "AUTHORIZED_AMENDMENT_PATHS",
+    "assess_amendment_hypothetical",
     "compute_amendment_sha256",
     "compute_research_config_sha256",
     "resolve_amendments",
@@ -56,14 +65,36 @@ def compute_amendment_sha256(amendment: AmendmentSpec) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _apply_change(data: dict[str, object], path: str, new_value: float | int | str | bool) -> None:
-    if path not in AUTHORIZED_AMENDMENT_PATHS:
-        raise ConfigurationValidationError(f"Unauthorized amendment path: '{path}'")
-    section, field_name = path.split(".", maxsplit=1)
-    section_obj = data.get(section)
-    if not isinstance(section_obj, dict) or field_name not in section_obj:
-        raise ConfigurationValidationError(f"Unknown amendment target path: '{path}'")
-    section_obj[field_name] = new_value
+def assess_amendment_hypothetical(
+    base_config: ResearchConfig,
+    amendment: AmendmentSpec,
+) -> HypotheticalAmendmentAssessment:
+    """Perform a non-authoritative assessment of an amendment without applying it."""
+    try:
+        validated_base = ResearchConfig.model_validate(base_config.model_dump(mode="python"))
+        validated_amd = AmendmentSpec.model_validate(amendment.model_dump(mode="python"))
+    except ValidationError as exc:
+        raise ConfigurationValidationError(f"Invalid input for assessment: {exc}") from exc
+
+    for change in validated_amd.changes:
+        if change.path not in AUTHORIZED_AMENDMENT_PATHS:
+            raise ConfigurationValidationError(
+                f"Unauthorized amendment path '{change.path}' in {validated_amd.amendment_id}"
+            )
+
+    compatible = (
+        validated_amd.target_base_version == validated_base.effective_version
+        and validated_amd.resulting_version != validated_base.effective_version
+    )
+    return HypotheticalAmendmentAssessment(
+        amendment_id=validated_amd.amendment_id,
+        amendment_digest=compute_amendment_sha256(validated_amd),
+        base_version=validated_base.effective_version,
+        base_config_digest=compute_research_config_sha256(validated_base),
+        would_target_version=validated_amd.resulting_version,
+        target_paths=tuple(c.path for c in validated_amd.changes),
+        compatible_with_base=compatible,
+    )
 
 
 def resolve_amendments(
@@ -71,19 +102,28 @@ def resolve_amendments(
     amendments: Sequence[AmendmentSpec],
     *,
     approvals: Sequence[ApprovalEvidence] = (),
-    allow_multi_amendment: bool = False,
 ) -> ResolvedResearchState:
-    """Deterministically resolve amendments with bound cryptographic digest provenance.
+    """Fail-closed amendment resolver for Phase 0-2.
 
-    - Never treats amendment YAML status or bare gate strings as authorization.
-    - Requires ApprovalEvidence bound to exact amendment_digest, base_version,
-      base_config_digest, and required_validation_gate.
-    - Rejects duplicate amendment IDs, conflicting paths, and ambiguous multi-amendment
-      composition unless explicitly permitted via allow_multi_amendment=True.
-    - Preserves historical active_amendment_ids.
+    Validates amendment structure, version compatibility, duplicate IDs, conflicts,
+    authorized paths, and ApprovalEvidence digest bindings. Because no trusted approval
+    authority exists yet, NO amendment is ever applied to the effective configuration.
     """
+    try:
+        validated_base = ResearchConfig.model_validate(base_config.model_dump(mode="python"))
+        validated_amendments = [
+            AmendmentSpec.model_validate(a.model_dump(mode="python")) for a in amendments
+        ]
+        validated_approvals = [
+            ApprovalEvidence.model_validate(apr.model_dump(mode="python")) for apr in approvals
+        ]
+    except ValidationError as exc:
+        raise ConfigurationValidationError(
+            f"Unvalidated or malformed amendment resolution input: {exc}"
+        ) from exc
+
     seen_ids: set[str] = set()
-    for amendment in amendments:
+    for amendment in validated_amendments:
         if amendment.amendment_id in seen_ids:
             raise ConfigurationValidationError(
                 f"Duplicate amendment identifier: '{amendment.amendment_id}'"
@@ -95,35 +135,55 @@ def resolve_amendments(
                     f"Unauthorized amendment path '{change.path}' in {amendment.amendment_id}"
                 )
 
-    base_digest = compute_research_config_sha256(base_config)
+    base_digest = compute_research_config_sha256(validated_base)
     approval_by_id: dict[str, ApprovalEvidence] = {}
-    for apr in approvals:
+    for apr in validated_approvals:
         if apr.amendment_id in approval_by_id:
             raise ConfigurationValidationError(
                 f"Duplicate approval evidence for '{apr.amendment_id}'"
             )
         approval_by_id[apr.amendment_id] = apr
 
-    ordered = sorted(amendments, key=lambda a: a.amendment_id)
-    working_data: dict[str, object] = base_config.model_dump(mode="python")
-
-    applied_ids: list[str] = []
+    ordered = sorted(validated_amendments, key=lambda a: a.amendment_id)
     unapplied_ids: list[str] = []
     reasons: list[tuple[str, str]] = []
-    accepted_paths: dict[str, str] = {}
+    candidate_paths: dict[str, str] = {}
+    accepted_count = 0
 
     for amendment in ordered:
-        if amendment.target_base_version != base_config.effective_version:
+        if amendment.target_base_version != validated_base.effective_version:
             raise ConfigurationValidationError(
                 f"Amendment {amendment.amendment_id} targets version "
                 f"'{amendment.target_base_version}', incompatible with base "
-                f"'{base_config.effective_version}'"
+                f"'{validated_base.effective_version}'"
+            )
+        if amendment.resulting_version == validated_base.effective_version:
+            raise ConfigurationValidationError(
+                f"Amendment {amendment.amendment_id} resulting_version must differ from base"
+            )
+        if amendment.amendment_id in validated_base.amendment_metadata.active_amendment_ids:
+            raise ConfigurationValidationError(
+                f"Amendment {amendment.amendment_id} is already in historical active_amendment_ids"
             )
 
         if amendment.status != AmendmentStatus.ACCEPTED:
             unapplied_ids.append(amendment.amendment_id)
             reasons.append((amendment.amendment_id, f"status:{amendment.status.value}"))
             continue
+
+        accepted_count += 1
+        if accepted_count > 1:
+            raise ConfigurationValidationError(
+                "Ambiguous multi-amendment composition rejected: no approved composition policy"
+            )
+
+        for change in amendment.changes:
+            if change.path in candidate_paths:
+                raise ConfigurationValidationError(
+                    f"Conflicting amendments '{candidate_paths[change.path]}' and "
+                    f"'{amendment.amendment_id}' both modify '{change.path}'"
+                )
+            candidate_paths[change.path] = amendment.amendment_id
 
         approval = approval_by_id.get(amendment.amendment_id)
         if approval is None:
@@ -136,7 +196,7 @@ def resolve_amendments(
             raise ConfigurationValidationError(
                 f"Approval digest mismatch for '{amendment.amendment_id}'"
             )
-        if approval.base_version != base_config.effective_version:
+        if approval.base_version != validated_base.effective_version:
             raise ConfigurationValidationError(
                 f"Approval base_version mismatch for '{amendment.amendment_id}'"
             )
@@ -151,43 +211,22 @@ def resolve_amendments(
             )
             continue
 
-        if applied_ids and not allow_multi_amendment:
-            raise ConfigurationValidationError(
-                "Ambiguous multi-amendment composition rejected: no approved composition policy"
-            )
+        # Fail closed: even with syntactically valid caller-supplied ApprovalEvidence,
+        # no trusted approval authority exists in Phase 0-2.
+        unapplied_ids.append(amendment.amendment_id)
+        reasons.append((amendment.amendment_id, "no_trusted_approval_authority"))
 
-        for change in amendment.changes:
-            if change.path in accepted_paths:
-                raise ConfigurationValidationError(
-                    f"Conflicting amendments '{accepted_paths[change.path]}' and "
-                    f"'{amendment.amendment_id}' both modify '{change.path}'"
-                )
-            accepted_paths[change.path] = amendment.amendment_id
-            _apply_change(working_data, change.path, change.new_value)
-
-        applied_ids.append(amendment.amendment_id)
-        reasons.append((amendment.amendment_id, f"applied_by:{approval.approved_by}"))
-        working_data["effective_version"] = amendment.resulting_version
-
-    if applied_ids:
-        meta = working_data["amendment_metadata"]
-        if isinstance(meta, dict):
-            existing = tuple(base_config.amendment_metadata.active_amendment_ids)
-            meta["active_amendment_ids"] = existing + tuple(applied_ids)
-
-    effective_cfg = ResearchConfig.model_validate(working_data)
-    effective_digest = compute_research_config_sha256(effective_cfg)
     audit = AmendmentResolutionAudit(
-        base_version=base_config.effective_version,
+        base_version=validated_base.effective_version,
         base_config_digest=base_digest,
-        effective_version=effective_cfg.effective_version,
-        effective_config_digest=effective_digest,
-        applied_amendment_ids=tuple(applied_ids),
+        effective_version=validated_base.effective_version,
+        effective_config_digest=base_digest,
+        applied_amendment_ids=(),
         unapplied_amendment_ids=tuple(unapplied_ids),
         reasons=tuple(reasons),
     )
     return ResolvedResearchState(
-        base_config=base_config,
-        effective_research_config=effective_cfg,
+        base_config=validated_base,
+        effective_research_config=validated_base,
         audit=audit,
     )
