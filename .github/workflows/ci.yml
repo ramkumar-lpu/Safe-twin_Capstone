@@ -1,0 +1,60 @@
+name: SAFE-TWIN CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  foundation-checks:
+    name: Engineering Foundation Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3.1.1
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Install dependencies from lockfile
+        run: uv sync --frozen --group dev
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Ruff lint check
+        run: uv run ruff check .
+
+      - name: Mypy strict type check
+        run: uv run mypy
+
+      - name: Import-linter boundary check
+        run: PYTHONPATH=research/src uv run lint-imports
+
+      - name: Run foundation and contract tests with branch coverage
+        run: PYTHONPATH=research/src uv run pytest --cov=safe_twin --cov=safe_twin_research --cov-branch --cov-report=term-missing -v
+
+      - name: Build production wheel and verify research exclusion
+        run: |
+          uv build --wheel --sdist --out-dir dist
+          uv run python -c "
+          import tarfile, zipfile, glob, sys
+          whl = glob.glob('dist/safe_twin-*.whl')[0]
+          with zipfile.ZipFile(whl) as zf:
+              bad = [n for n in zf.namelist() if 'safe_twin_research' in n or 'oracle' in n]
+              assert not bad, f'Research leaked into wheel: {bad}'
+          sdist = glob.glob('dist/safe_twin-*.tar.gz')[0]
+          with tarfile.open(sdist, 'r:gz') as tf:
+              bad = [m.name for m in tf.getmembers() if 'safe_twin_research' in m.name or 'research/' in m.name]
+              assert not bad, f'Research leaked into sdist: {bad}'
+          print('Artifact isolation verified:', whl, sdist)
+          "

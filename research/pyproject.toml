@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling>=1.25.0,<2.0.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "safe-twin-research"
+version = "0.1.0a0"
+description = "SAFE-TWIN Independent Research Plane (separately packaged, excluded from production artifacts)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.9.0,<3.0.0",
+    "pyyaml>=6.0.2,<7.0.0",
+    "safe-twin>=0.1.0a0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/safe_twin_research"]

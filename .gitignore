@@ -1,0 +1,63 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Test, lint, and type caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+
+# Coverage output
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+*.whl
+*.tar.gz
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+
+# Local benchmark artifacts & sensitive datasets
+benchmarks/local/
+datasets/sensitive/
+*.sqlite
+*.db
+
+# Node modules (future Phase 12+ frontend)
+node_modules/
+
+# Temporary execution artifacts
+tmp/
+scratch/
+*.log

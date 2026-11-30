@@ -1,0 +1,11 @@
+amendment_id: "A001"
+status: "proposed_not_accepted"
+target_base_version: "0.2.2"
+resulting_version: "0.2.3-proposed"
+required_validation_gate: "pending_prompt_2_mode_b"
+rationale: "Narrow natural harmful prevalence range from 0.15-0.30 to 0.22-0.25 pending Mode B statistical power analysis."
+changes:
+  - path: "research_sampling.natural_harmful_prevalence_min"
+    new_value: 0.22
+  - path: "research_sampling.natural_harmful_prevalence_max"
+    new_value: 0.25

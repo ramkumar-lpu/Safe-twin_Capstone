@@ -1,0 +1,86 @@
+schema_version: "1.0.0"
+effective_version: "0.2.2"
+proposed_version: "0.2.3-proposed"
+
+environment_model:
+  model_type: "synthetic_structured"
+  is_synthetic: true
+  declared_support_enforced: true
+
+supported_action_categories:
+  - "START_SERVICE"
+  - "STOP_SERVICE"
+  - "RESTART_SERVICE"
+  - "SCALE_SERVICE"
+  - "UPDATE_CONFIGURATION"
+  - "DELETE_SERVICE"
+
+fidelity_settings:
+  enabled_tiers:
+    - "F0"
+    - "F1"
+    - "F2"
+  f0_mode: "structural_dependency_provisional"
+  f1_mode: "state_aware_propagation_provisional"
+  f2_mode: "probabilistic_budgeted_provisional"
+
+computational_budgets:
+  max_f0_ms: 500.0
+  max_f1_ms: 5000.0
+  max_f2_ms: 30000.0
+  max_total_budget_units: 100.0
+
+safety_policy:
+  policy_bundle_id: "safe_twin_baseline_provisional"
+  policy_version: "0.2.2"
+  fail_closed_default: true
+
+uncertainty_settings:
+  estimator_interface: "IUncertaintyEstimator"
+  candidate_method: "ensemble_disagreement_provisional"
+  calibration_status: "pending_validation"
+
+reproducibility:
+  random_seed: 42
+  deterministic_mode: true
+
+research_sampling:
+  natural_harmful_prevalence_min: 0.15
+  natural_harmful_prevalence_max: 0.30
+  targeted_borderline_min: 0.18
+  targeted_borderline_max: 0.22
+  structural_subgroup_tags: 500
+  correlated_subgroup_tags: 1250
+  balanced_rho_required: true
+  rho_target: null
+  service_outputs_within_declared_support: true
+  restricted_oracle_fields:
+    - "c_true"
+    - "harm_label"
+    - "latent_state"
+    - "cohort"
+    - "sampling_stratum"
+    - "rho"
+
+amendment_metadata:
+  active_amendment_ids: []
+  pending_amendments:
+    - "A001"
+  amendment_approval_gate: "pending_prompt_2_mode_b"
+
+benchmark_freeze:
+  freeze_status: "design_frozen_pending_validation"
+  statistical_sufficiency: "pending_prompt_2_mode_b"
+  test_set_sha256: null
+  final_config_sha256: null
+
+unresolved_requirements:
+  - key: "uncertainty_mathematical_formulation"
+    status: "pending_validation"
+    notes: "Exact epistemic/aleatoric math and calibration formulas pending research validation."
+  - key: "adaptive_refinement_thresholds"
+    status: "provisional"
+    notes: "Escalation thresholds and cost weights pending Phase 6/8 validation."
+  - key: "statistical_power_and_a001"
+    status: "pending_validation"
+    notes: "A001 prevalence narrowing (0.22-0.25) requires Mode B power analysis."
