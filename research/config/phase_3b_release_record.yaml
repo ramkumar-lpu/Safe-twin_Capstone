@@ -1,0 +1,11 @@
+foundation_checkpoint: "64460759b952a00ac271fddcec1f9de928ae38e6"
+generator_version: "safe-twin-phase-3b-generator-v0.3"
+profile_path: "docs/SAFE_TWIN_PHASE_3A_R1_GENERATOR_SPEC_v0.3.md"
+profile_sha256: "89c11031a3bbc818312b43dc82dd55287a759d318b0ec31629780e3a48e0073c"
+effective_config_sha256: "24f8e8e5fe27fe28a32b3da9a070cf353ab65947c7ed65797951cd9b67c9b11a"
+lock_sha256: "463e5da0b1b95afa153597a838c415ce573cd063164a0214966aeb9b21d070a1"
+python_implementation: "CPython"
+python_version: "3.11.18"
+public_seed: 42
+candidate_count: 1000
+approval_status: "APPROVED_FOR_PHASE_3B_ONLY"

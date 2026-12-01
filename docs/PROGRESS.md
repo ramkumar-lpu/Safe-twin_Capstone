@@ -1,7 +1,7 @@
 # SAFE-TWIN Project Progress
 
 > **Last Updated**: 2026-12-01  
-> **Current Stage**: Phase 0–2 Foundation **ACCEPTED WITH CONDITIONS** — **Phase 3 Eligible for Separate Implementation Authorization** (Phase 4 BLOCKED; Production UNAUTHORIZED)
+> **Current Stage**: **Phase 3B ACCEPTED** (`PHASE_3B_PASS`; Phase 3C scientific decision preparation ELIGIBLE FOR SEPARATE REVIEW; Phase 3C implementation, Phases 3D–3E, and Phase 4+ BLOCKED; Production execution DISABLED)
 
 ---
 
@@ -13,7 +13,10 @@
 | **Phase 0** | Enterprise Architecture & Engineering Foundation | ⚠️ ACCEPTED WITH CONDITIONS | 2026-11-30 | 2026-12-01 | 101/101 tests passed (native WSL); F09 clean-runner CI reproducibility open; see [FOUNDATION_ACCEPTANCE_DECISION.md](./FOUNDATION_ACCEPTANCE_DECISION.md) |
 | **Phase 1** | Configuration & Canonical Data Contracts | ⚠️ ACCEPTED WITH CONDITIONS | 2026-11-30 | 2026-12-01 | F02 & F03 verified closed for trusted callers; A001 unapplied (`0.2.2`); loader coverage backlog tracked |
 | **Phase 2** | Core Schemas & Trust Boundaries | ⚠️ ACCEPTED WITH CONDITIONS | 2026-11-30 | 2026-12-01 | 87.39% prod / 92.19% research branch; 4/4 import contracts kept; F01 generator gate deferred to Phase 3 |
-| **Phase 3** | Synthetic Environments & Independent Oracle | 🟡 ELIGIBLE FOR AUTHORIZATION | — | — | Awaiting separate Phase 3 implementation specification & authorization; mandatory F01 provenance exit gate |
+| **Phase 3A** | Scientific Specification & Readiness (`v0.3`) | ✅ APPROVED | 2026-12-01 | 2026-12-01 | [SAFE_TWIN_PHASE_3A_R1_GENERATOR_SPEC_v0.3.md](./SAFE_TWIN_PHASE_3A_R1_GENERATOR_SPEC_v0.3.md) approved |
+| **Phase 3B** | Synthetic Public Environment Generator | ✅ ACCEPTED | 2026-12-01 | 2026-12-01 | Independent `PHASE_3B_PASS` (`132/132` tests in `93.69s`; `94.63%` research / `88.66%` prod branch; `92.80%` combined); see [PHASE_3B_ACCEPTANCE_DECISION.md](./PHASE_3B_ACCEPTANCE_DECISION.md) |
+| **Phase 3C** | Ground-Truth Oracle | 🟡 DECISION PREP ELIGIBLE / ⛔ IMPL BLOCKED | — | — | Scientific decision prep (`OD-04/07/08/09/10`) eligible for separate review; implementation BLOCKED pending decisions & explicit authorization |
+| **Phase 3D–3E** | Dataset/Provenance & Independent Phase 3 Acceptance | ⛔ BLOCKED | — | — | Blocked pending Phase 3C & `OD-06` |
 | **Phase 4** | Digital Twin & Dependency Graph | ⛔ BLOCKED | — | — | Blocked pending Phase 3 acceptance & generator provenance gate |
 | **Phase 5** | Multi-Fidelity Simulation & Uncertainty | ⬜ NOT STARTED | — | — | Depends on Phases 3, 4 |
 | **Phase 6** | Adaptive Refinement & Decision Engine | ⬜ NOT STARTED | — | — | Depends on Phase 5 |
@@ -45,4 +48,4 @@
 
 ## 3. Next Step
 
-Await separate Phase 3 implementation specification and explicit authorization. See [FOUNDATION_ACCEPTANCE_DECISION.md](./FOUNDATION_ACCEPTANCE_DECISION.md) for all acceptance conditions, residual risks, and the per-module coverage backlog.
+Phase 3B is formally accepted ([PHASE_3B_ACCEPTANCE_DECISION.md](./PHASE_3B_ACCEPTANCE_DECISION.md)). Phase 3C scientific decision preparation (`OD-04`, `OD-07`, `OD-08`, `OD-09`, `OD-10`) is eligible for separate review. Phase 3C implementation, Phases 3D–3E, and Phase 4+ remain **BLOCKED**; production execution remains **DISABLED**.

@@ -191,7 +191,7 @@ graph TB
 | **Control Plane** | Authentication, authorization, orchestration, policy management, tenant isolation, human workflows | Planned (Phase 0+) |
 | **Evaluation Data Plane** | Action analysis, simulation, consequence estimation, uncertainty quantification, decision generation | Planned (Phases 3–6) |
 | **Execution Plane** | Controlled execution, runtime enforcement, emergency termination, post-execution verification | Disabled during research; planned (Phases 10–11) |
-| **Research Plane** | Synthetic environments, ground-truth oracle, benchmarks, statistical analysis, experiment management | Planned (Phases 3, 7–9) |
+| **Research Plane** | Synthetic environments, ground-truth oracle, benchmarks, statistical analysis, experiment management | Phase 3B public generator (`safe_twin_research.scenarios`) ACCEPTED; Oracle & experiment planes planned (Phases 3C–3E, 7–9) |
 
 ---
 
@@ -271,9 +271,9 @@ graph TB
 
 ## Project Status
 
-> **Current Stage: Phase 0–2 Foundation ACCEPTED WITH CONDITIONS** (see [FOUNDATION_ACCEPTANCE_DECISION.md](docs/FOUNDATION_ACCEPTANCE_DECISION.md))
+> **Current Stage: Phase 3B ACCEPTED** (see [PHASE_3B_ACCEPTANCE_DECISION.md](docs/PHASE_3B_ACCEPTANCE_DECISION.md) and [FOUNDATION_ACCEPTANCE_DECISION.md](docs/FOUNDATION_ACCEPTANCE_DECISION.md))
 
-Phases 0–2 (Engineering Foundation, Canonical Configuration & Contracts, Core Schemas & Trust Boundaries) have completed independent native WSL verification (`101 passed in 12.53s`; `87.39%` production / `92.19%` research branch coverage; `4/4` import contracts kept) and are **ACCEPTED WITH CONDITIONS**. Phase 3 is eligible for separate implementation authorization; Phase 4 remains **BLOCKED** pending the Phase 3 generator provenance gate; Production deployment remains **UNAUTHORIZED**.
+Phases 0–2 (Foundation) are **ACCEPTED WITH CONDITIONS**; Phase 3A (`v0.3` Generator Spec) is **APPROVED**; and Phase 3B (Synthetic Public Environment Generator under `safe_twin_research.scenarios`) is **ACCEPTED** following independent native WSL verification (`PHASE_3B_PASS`, `132 passed in 93.69s`, `88.66%` production / `94.63%` research / `92.80%` combined branch coverage, `4/4` import contracts kept). Phase 3C scientific decision preparation is **ELIGIBLE FOR SEPARATE REVIEW**; Phase 3C implementation, Phases 3D–3E, and Phase 4+ remain **BLOCKED**; Production execution remains **DISABLED**.
 
 ### Development Phases Overview
 
@@ -282,8 +282,11 @@ Phases 0–2 (Engineering Foundation, Canonical Configuration & Contracts, Core 
 | **0** | Enterprise Architecture Foundation | ⚠️ Accepted with Conditions |
 | **1** | Configuration and Data Contracts | ⚠️ Accepted with Conditions |
 | **2** | Core Schemas and Trust Boundaries | ⚠️ Accepted with Conditions |
-| **3** | Synthetic Environments and Oracle | 🟡 Eligible for Separate Authorization |
-| **4** | Digital Twin and Dependency Graph | ⛔ Blocked (Pending Phase 3 Gate) |
+| **3A** | Scientific Specification (`v0.3` Generator) | ✅ Approved |
+| **3B** | Synthetic Public Environment Generator | ✅ Accepted |
+| **3C** | Ground-Truth Oracle | 🟡 Decision Prep Eligible / ⛔ Impl Blocked |
+| **3D–3E** | Dataset/Provenance & Independent Phase 3 Acceptance | ⛔ Blocked |
+| **4** | Digital Twin and Dependency Graph | ⛔ Blocked (Pending Phase 3E Acceptance) |
 | **5** | Multi-Fidelity Simulation and Uncertainty | ⬜ Not Started |
 | **6** | Adaptive Refinement and Decision Engine | ⬜ Not Started |
 | **7** | Research Diagnostics | ⬜ Not Started |
@@ -347,6 +350,7 @@ All technical documents are located in the [`docs/`](docs/) directory.
 | [Architecture Decisions](docs/ARCHITECTURE_DECISIONS.md) | ADR log documenting key decisions, alternatives considered, and rationale |
 | [Assumptions & Open Questions](docs/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) | Tracked assumptions, unresolved questions, and dependency risks |
 | [Progress](docs/PROGRESS.md) | Phase completion status, milestone tracking, and blockers |
+| [Phase 3B Acceptance Decision](docs/PHASE_3B_ACCEPTANCE_DECISION.md) | Formal Phase 3B acceptance, release bindings, verification & deferred obligations |
 
 ---
 
