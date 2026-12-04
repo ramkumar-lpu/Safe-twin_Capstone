@@ -1,7 +1,7 @@
 # SAFE-TWIN Project Progress
 
-> **Last Updated**: 2026-12-01  
-> **Current Stage**: **Phase 3B ACCEPTED** (`PHASE_3B_PASS`; Phase 3C scientific decision preparation ELIGIBLE FOR SEPARATE REVIEW; Phase 3C implementation, Phases 3D–3E, and Phase 4+ BLOCKED; Production execution DISABLED)
+> **Last Updated**: 2026-12-02  
+> **Current Stage**: **Phase 3B ACCEPTED** (`PHASE_3B_PASS`); **Phase 3C Scientific Specification v0.8 APPROVED**; **Phase 3C Milestones M1 & M2 ACCEPTED**; **Milestone M3-R6 READY FOR INDEPENDENT REVIEW (`PHASE_3C_M3_R6_READY_FOR_INDEPENDENT_REVIEW`)**; Milestones M4–M6, Phases 3D–3E, and Phase 4+ BLOCKED; Production execution `DISABLED`.
 
 ---
 
@@ -15,7 +15,7 @@
 | **Phase 2** | Core Schemas & Trust Boundaries | ⚠️ ACCEPTED WITH CONDITIONS | 2026-11-30 | 2026-12-01 | 87.39% prod / 92.19% research branch; 4/4 import contracts kept; F01 generator gate deferred to Phase 3 |
 | **Phase 3A** | Scientific Specification & Readiness (`v0.3`) | ✅ APPROVED | 2026-12-01 | 2026-12-01 | [SAFE_TWIN_PHASE_3A_R1_GENERATOR_SPEC_v0.3.md](./SAFE_TWIN_PHASE_3A_R1_GENERATOR_SPEC_v0.3.md) approved |
 | **Phase 3B** | Synthetic Public Environment Generator | ✅ ACCEPTED | 2026-12-01 | 2026-12-01 | Independent `PHASE_3B_PASS` (`132/132` tests in `93.69s`; `94.63%` research / `88.66%` prod branch; `92.80%` combined); see [PHASE_3B_ACCEPTANCE_DECISION.md](./PHASE_3B_ACCEPTANCE_DECISION.md) |
-| **Phase 3C** | Ground-Truth Oracle | 🟡 DECISION PREP ELIGIBLE / ⛔ IMPL BLOCKED | — | — | Scientific decision prep (`OD-04/07/08/09/10`) eligible for separate review; implementation BLOCKED pending decisions & explicit authorization |
+| **Phase 3C** | Ground-Truth Oracle | 🟡 M1/M2 ACCEPTED / M3-R6 READY FOR REVIEW / ⛔ M4–M6 BLOCKED | 2026-12-01 | — | Scientific Spec v0.8 **APPROVED**; Milestones M1 & M2 **ACCEPTED**; Milestone M3-R6 (`M3-03` single-lookup admission lifetime & identity closure in `intake.py`/`errors.py`, `26/26` focused M3/M1 tests) ready for independent review (`PHASE_3C_M3_R6_READY_FOR_INDEPENDENT_REVIEW`, [PHASE_3C_M3_R6_CORRECTION_REPORT.md](./PHASE_3C_M3_R6_CORRECTION_REPORT.md)); `M4`–`M6` pending separate authorization |
 | **Phase 3D–3E** | Dataset/Provenance & Independent Phase 3 Acceptance | ⛔ BLOCKED | — | — | Blocked pending Phase 3C & `OD-06` |
 | **Phase 4** | Digital Twin & Dependency Graph | ⛔ BLOCKED | — | — | Blocked pending Phase 3 acceptance & generator provenance gate |
 | **Phase 5** | Multi-Fidelity Simulation & Uncertainty | ⬜ NOT STARTED | — | — | Depends on Phases 3, 4 |
@@ -48,4 +48,4 @@
 
 ## 3. Next Step
 
-Phase 3B is formally accepted ([PHASE_3B_ACCEPTANCE_DECISION.md](./PHASE_3B_ACCEPTANCE_DECISION.md)). Phase 3C scientific decision preparation (`OD-04`, `OD-07`, `OD-08`, `OD-09`, `OD-10`) is eligible for separate review. Phase 3C implementation, Phases 3D–3E, and Phase 4+ remain **BLOCKED**; production execution remains **DISABLED**.
+Phase 3B is formally accepted ([PHASE_3B_ACCEPTANCE_DECISION.md](./PHASE_3B_ACCEPTANCE_DECISION.md)) and Phase 3C `v0.8` scientific specification is formally approved ([PHASE_3C_SCIENTIFIC_APPROVAL_DECISION.md](./PHASE_3C_SCIENTIFIC_APPROVAL_DECISION.md)). Phase 3C Milestones **M1** ([PHASE_3C_M1_ACCEPTANCE_DECISION.md](./PHASE_3C_M1_ACCEPTANCE_DECISION.md)) and **M2** ([PHASE_3C_M2_ACCEPTANCE_DECISION.md](./PHASE_3C_M2_ACCEPTANCE_DECISION.md)) are formally accepted; **M3-R3** (complete Stage 4 authenticated identity attribution closure for `M3-03` in `realization.py`) is ready for independent review ([PHASE_3C_M3_R3_CORRECTION_REPORT.md](./PHASE_3C_M3_R3_CORRECTION_REPORT.md)). Milestones `M4`–`M6`, Phases 3D–3E, and Phase 4+ remain **BLOCKED**; production execution remains **DISABLED**.

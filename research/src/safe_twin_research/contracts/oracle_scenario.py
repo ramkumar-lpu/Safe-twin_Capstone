@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import re
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
-from safe_twin.contracts._common import check_finite, coerce_list_to_tuple
+from safe_twin.contracts._common import SAFE_IDENTIFIER_PATTERN, check_finite, coerce_list_to_tuple
 from safe_twin.contracts.scenarios import EngineScenario
 
 __all__ = ["OracleConsequence", "OracleScenario", "ResearchAttribute"]
+
+_SAFE_ID_RE = re.compile(SAFE_IDENTIFIER_PATTERN)
 
 
 class ResearchAttribute(BaseModel):
@@ -42,6 +45,18 @@ class OracleConsequence(BaseModel):
     def _finite_c_true(cls, value: float) -> float:
         return check_finite(value, "c_true")
 
+    @field_validator("affected_resource_ids")
+    @classmethod
+    def _validate_affected_ids(cls, ids: tuple[str, ...]) -> tuple[str, ...]:
+        seen: set[str] = set()
+        for rid in ids:
+            if not _SAFE_ID_RE.fullmatch(rid):
+                raise ValueError(f"Invalid affected resource_id: {rid!r}")
+            if rid in seen:
+                raise ValueError(f"Duplicate affected resource_id: {rid!r}")
+            seen.add(rid)
+        return ids
+
 
 class OracleScenario(BaseModel):
     """Restricted research scenario pairing public EngineScenario with hidden ground truth."""
@@ -67,3 +82,22 @@ class OracleScenario(BaseModel):
         if value is not None:
             check_finite(value, "rho")
         return value
+
+    @model_validator(mode="after")
+    def _validate_affected_membership(self) -> OracleScenario:
+        revalidated = OracleConsequence.model_validate(
+            self.ground_truth_consequence.model_dump(
+                mode="python",
+                by_alias=False,
+                exclude_unset=False,
+                exclude_defaults=False,
+                exclude_none=False,
+            )
+        )
+        valid_ids = {r.resource_id for r in self.engine_scenario.observable_environment.resources}
+        unknown = [rid for rid in revalidated.affected_resource_ids if rid not in valid_ids]
+        if unknown:
+            raise ValueError(
+                f"affected_resource_ids must belong to observable_environment.resources: {unknown}"
+            )
+        return self
